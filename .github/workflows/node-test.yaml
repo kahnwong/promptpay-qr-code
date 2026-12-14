@@ -2,7 +2,7 @@ name: Node Test
 on:
   pull_request:
     paths-ignore:
-      - ".github/**"
+      - '.github/**'
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -16,9 +16,14 @@ jobs:
       - name: Setup node
         uses: actions/setup-node@v7
         with:
-          node-version: "24"
-          cache: "yarn"
+          node-version: '26'
+      - run: npm install --global corepack
+      - run: corepack enable
+      - uses: actions/cache@v5
+        with:
+          path: ~/.yarn/berry/cache
+          key: yarn-${{ runner.os }}-${{ hashFiles('yarn.lock') }}
       - name: Install requirements
-        run: yarn install
+        run: yarn install --immutable
       - name: Build
         run: yarn build
